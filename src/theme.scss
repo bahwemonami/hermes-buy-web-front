@@ -1,0 +1,21 @@
+// Thème Angular Material — aligné Indigo / Cyan ; surfaces surchargées dans styles.scss via tokens.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$violet-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: (
+        plain-family: ('Geist Variable', 'Inter', system-ui, sans-serif),
+        brand-family: ('Geist Variable', 'Inter', system-ui, sans-serif),
+      ),
+      density: -1,
+    )
+  );
+}

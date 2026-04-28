@@ -1,0 +1,791 @@
+/* Tokens design — Iris / Indigo + Aurora + Zinc (plan)
+ * Tailwind : voir tailwind.css (chargé avant ce fichier dans angular.json)
+ */
+:root {
+  --color-canvas: 250 250 251;
+  --color-surface: 244 244 245;
+  --color-card: 255 255 255;
+  --color-muted: 228 228 231;
+  --color-border: 228 228 231;
+  --color-fg: 24 24 27;
+  --color-fg-muted: 113 113 122;
+  --color-primary: 99 102 241;
+  --color-primary-fg: 255 255 255;
+  --color-aurora-from: 139 92 246;
+  --color-aurora-to: 34 211 238;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --app-content-max: 1200px;
+  --app-page-pad: 1.25rem 1.5rem 2rem;
+}
+
+[data-theme='dark'] {
+  --color-canvas: 9 9 11;
+  --color-surface: 24 24 27;
+  --color-card: 39 39 42;
+  --color-muted: 63 63 70;
+  --color-border: 63 63 70;
+  --color-fg: 250 250 250;
+  --color-fg-muted: 161 161 170;
+}
+
+/* Layout global — préflight Tailwind désactivé : réinitialisation minimale compatible Material */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:where(html, body) {
+  height: 100%;
+}
+
+app-root {
+  display: block;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    'Inter',
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  font-feature-settings: 'rlig' 1, 'calt' 1;
+  -webkit-font-smoothing: antialiased;
+  background: rgb(var(--color-canvas));
+  color: rgb(var(--color-fg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.font-mono-numeric {
+  font-family:
+    'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+ * PAGES
+ * ============================================================ */
+.page {
+  max-width: var(--app-content-max);
+  margin-inline: auto;
+  padding: var(--app-page-pad);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+}
+
+.page-header h1,
+.page-header .page-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: rgb(var(--color-fg));
+}
+
+.page-header .subtitle,
+.page-header .page-subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: rgb(var(--color-fg-muted));
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.page-header--tight {
+  margin-bottom: 0.75rem;
+}
+
+/* ============================================================
+ * CARDS / SURFACES
+ * ============================================================ */
+.card-elevated {
+  border-radius: var(--radius-xl);
+  border: 1px solid rgb(var(--color-border) / 0.85);
+  background: rgb(var(--color-card));
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 4px 24px rgb(0 0 0 / 0.06);
+}
+
+[data-theme='dark'] .card-elevated {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 8px 32px rgb(0 0 0 / 0.35);
+}
+
+.lift-hover {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.lift-hover:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 0.12),
+    0 4px 12px rgb(0 0 0 / 0.06);
+}
+
+[data-theme='dark'] .lift-hover:hover {
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+}
+
+/* Material card aligné aux tokens */
+.mat-mdc-card.card-elevated,
+mat-card.card-elevated {
+  background: rgb(var(--color-card));
+  color: rgb(var(--color-fg));
+}
+
+.mat-mdc-card.card-elevated .mat-mdc-card-content {
+  padding: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .mat-mdc-card.card-elevated .mat-mdc-card-content {
+    padding: 1rem;
+  }
+}
+
+/* ============================================================
+ * FORMULAIRES — utilitaires partagés
+ * ============================================================ */
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-section + .form-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(var(--color-border) / 0.7);
+}
+
+.form-section__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgb(var(--color-fg));
+  letter-spacing: -0.01em;
+}
+
+.form-section__hint {
+  margin: -0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: rgb(var(--color-fg-muted));
+  line-height: 1.5;
+}
+
+/* Une rangée flex de champs qui passent en colonne sur mobile. */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.form-row > * {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* Une grille à 2/3 colonnes auto. */
+.form-grid-2 {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+/* Champ pleine largeur. */
+.form-field-full {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Actions du formulaire. */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+/* Messages de feedback. */
+.form-msg {
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.form-msg--ok {
+  color: rgb(5 150 105);
+  background: rgb(16 185 129 / 0.1);
+  border: 1px solid rgb(16 185 129 / 0.3);
+}
+[data-theme='dark'] .form-msg--ok {
+  color: rgb(110 231 183);
+}
+
+.form-msg--err {
+  color: rgb(190 18 60);
+  background: rgb(244 63 94 / 0.1);
+  border: 1px solid rgb(244 63 94 / 0.3);
+}
+[data-theme='dark'] .form-msg--err {
+  color: rgb(253 164 175);
+}
+
+.form-msg--warn {
+  color: rgb(180 83 9);
+  background: rgb(245 158 11 / 0.1);
+  border: 1px solid rgb(245 158 11 / 0.3);
+}
+[data-theme='dark'] .form-msg--warn {
+  color: rgb(251 191 36);
+}
+
+/* Bouton type "fichier" (cache l'input par défaut). */
+.file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-card));
+  color: rgb(var(--color-fg));
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.file-button:hover {
+  background: rgb(var(--color-muted) / 0.4);
+  border-color: rgb(var(--color-primary) / 0.55);
+}
+
+.file-button input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+/* Zone de drop. */
+.drop-zone {
+  border: 2px dashed rgb(var(--color-border));
+  border-radius: 1rem;
+  padding: 1.25rem;
+  background: rgb(var(--color-muted) / 0.18);
+  transition: border-color 0.15s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.drop-zone--active {
+  border-color: rgb(var(--color-primary));
+  background: rgb(var(--color-primary) / 0.07);
+}
+
+/* ============================================================
+ * BOUTONS HORS MATERIAL
+ * ============================================================ */
+.btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+  min-height: 2.5rem;
+  text-decoration: none;
+}
+
+.btn-base:disabled,
+.btn-base[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-base:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: rgb(var(--color-primary));
+  color: rgb(var(--color-primary-fg));
+  border-color: rgb(var(--color-primary));
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  background: rgb(var(--color-card));
+  border-color: rgb(var(--color-border));
+  color: rgb(var(--color-fg));
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgb(var(--color-muted) / 0.4);
+  border-color: rgb(var(--color-primary) / 0.55);
+}
+
+/* ============================================================
+ * TABLES MATERIAL — reskin zinc
+ * ============================================================ */
+.table-in-card {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-card));
+}
+
+.table-in-card table {
+  width: 100%;
+  background: transparent !important;
+}
+
+.table-in-card .mat-mdc-table {
+  background: transparent !important;
+}
+
+.table-in-card .mat-mdc-header-row {
+  background: rgb(var(--color-muted) / 0.35) !important;
+  min-height: 2.75rem;
+}
+
+.table-in-card .mat-mdc-header-cell {
+  background: transparent !important;
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgb(var(--color-fg-muted)) !important;
+  border-bottom: 1px solid rgb(var(--color-border));
+  padding: 0.625rem 1rem;
+}
+
+.table-in-card .mat-mdc-row {
+  background: transparent !important;
+  min-height: 2.75rem;
+  transition: background 0.12s ease;
+}
+
+.table-in-card .mat-mdc-row:nth-child(even) {
+  background: rgb(var(--color-muted) / 0.08) !important;
+}
+
+.table-in-card .mat-mdc-row:hover {
+  background: rgb(var(--color-primary) / 0.08) !important;
+}
+
+.table-in-card .mat-mdc-cell {
+  background: transparent !important;
+  color: rgb(var(--color-fg)) !important;
+  border-bottom-color: rgb(var(--color-border));
+  font-size: 0.875rem;
+  padding: 0.625rem 1rem;
+}
+
+.table-in-card .mat-mdc-row:last-child .mat-mdc-cell {
+  border-bottom: 0;
+}
+
+.table-in-card .mat-mdc-footer-cell {
+  color: rgb(var(--color-fg));
+  background: rgb(var(--color-muted) / 0.2) !important;
+}
+
+/* Bloc tableau dans une carte avec marge top. */
+.table-block {
+  margin-top: 1.5rem;
+}
+
+.table-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: rgb(var(--color-fg-muted));
+  font-size: 0.875rem;
+}
+
+/* ============================================================
+ * MATERIAL FORM-FIELD — réparation outline
+ * ============================================================
+ * Pourquoi cette refonte : le notched-outline natif de Material
+ * (3 morceaux : leading + notch + trailing) repose sur des border-width
+ * partielles très fragiles dès que Tailwind preflight applique
+ * `border: 0 solid` sur tous les éléments. Plutôt que de jouer aux dominos,
+ * on masque le notched-outline et on dessine une bordure unique sur le
+ * wrapper. Le label flotte avec un fond opaque pour passer « à travers »
+ * la bordure, comme dans le style natif.
+ */
+
+.mat-mdc-form-field {
+  width: 100%;
+  min-width: 0;
+}
+
+/* On désactive seulement la bordure des 3 morceaux du notched-outline,
+ * mais on garde leur structure pour ne pas casser le label flottant qui
+ * vit à l'intérieur du `.mdc-notched-outline__notch`. */
+.mat-mdc-form-field.mat-form-field-appearance-outline .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-form-field-appearance-outline .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-form-field-appearance-outline .mdc-notched-outline__trailing {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline .mat-mdc-text-field-wrapper {
+  border: 1px solid rgb(var(--color-border));
+  border-radius: 0.875rem;
+  background: rgb(var(--color-card));
+  padding: 0 0.875rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  box-sizing: border-box;
+}
+
+[data-theme='dark'] .mat-mdc-form-field.mat-form-field-appearance-outline .mat-mdc-text-field-wrapper {
+  background: rgb(var(--color-card) / 0.7);
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline:not(.mat-form-field-disabled):hover
+  .mat-mdc-text-field-wrapper {
+  border-color: rgb(var(--color-fg-muted) / 0.55);
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline.mat-focused .mat-mdc-text-field-wrapper {
+  border-color: rgb(var(--color-primary));
+  box-shadow: 0 0 0 3px rgb(var(--color-primary) / 0.18);
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline.mat-form-field-invalid
+  .mat-mdc-text-field-wrapper {
+  border-color: rgb(244 63 94);
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline.mat-form-field-invalid.mat-focused
+  .mat-mdc-text-field-wrapper {
+  box-shadow: 0 0 0 3px rgb(244 63 94 / 0.2);
+}
+
+.mat-mdc-form-field.mat-form-field-disabled .mat-mdc-text-field-wrapper {
+  background: rgb(var(--color-muted) / 0.4);
+  opacity: 0.7;
+}
+
+/* Padding intérieur de la zone d'édition (espace pour la floating label en haut) */
+.mat-mdc-form-field.mat-form-field-appearance-outline .mat-mdc-form-field-flex {
+  padding: 0;
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline .mat-mdc-form-field-infix {
+  padding-top: 1.25rem;
+  padding-bottom: 0.625rem;
+  min-height: 2.5rem;
+  width: auto;
+  min-width: 0;
+}
+
+/* Pour textarea : garder la zone interne confortable */
+.mat-mdc-form-field.mat-form-field-appearance-outline:has(textarea) .mat-mdc-form-field-infix {
+  padding-top: 1.25rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Texte saisi (override les tokens Material qui assombrissent en dark) */
+.mat-mdc-form-field input.mat-mdc-input-element,
+.mat-mdc-form-field textarea.mat-mdc-input-element,
+.mat-mdc-form-field .mat-mdc-select-value,
+.mat-mdc-form-field .mat-mdc-select-value-text {
+  color: rgb(var(--color-fg)) !important;
+  caret-color: rgb(var(--color-primary));
+  background: transparent;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.mat-mdc-form-field input.mat-mdc-input-element::placeholder,
+.mat-mdc-form-field textarea.mat-mdc-input-element::placeholder {
+  color: rgb(var(--color-fg-muted) / 0.55);
+}
+
+/* Caret select arrow */
+.mat-mdc-form-field .mat-mdc-select-arrow {
+  color: rgb(var(--color-fg-muted));
+}
+
+/* Labels — flottent au-dessus de la bordure avec un fond opaque  */
+.mat-mdc-form-field .mat-mdc-floating-label,
+.mat-mdc-form-field .mat-mdc-form-field-hint {
+  color: rgb(var(--color-fg-muted));
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline .mdc-floating-label {
+  pointer-events: none;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  position: absolute;
+  top: 50%;
+  left: 0.875rem;
+  transform: translateY(-50%);
+  transition: transform 0.2s ease, top 0.2s ease, font-size 0.2s ease, color 0.2s ease;
+  max-width: calc(100% - 1.75rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* État flottant : la label remonte au-dessus du wrapper et masque la bordure */
+.mat-mdc-form-field.mat-form-field-appearance-outline .mdc-floating-label--float-above,
+.mat-mdc-form-field.mat-form-field-appearance-outline.mat-focused .mdc-floating-label,
+.mat-mdc-form-field.mat-form-field-appearance-outline:has(input:not(:placeholder-shown)) .mdc-floating-label,
+.mat-mdc-form-field.mat-form-field-appearance-outline:has(textarea:not(:placeholder-shown)) .mdc-floating-label {
+  top: 0;
+  transform: translateY(-50%) scale(1);
+  font-size: 0.75rem;
+  background: rgb(var(--color-card));
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  color: rgb(var(--color-fg-muted));
+}
+
+.mat-mdc-form-field.mat-form-field-appearance-outline.mat-focused .mdc-floating-label {
+  color: rgb(var(--color-primary));
+}
+
+.mat-mdc-form-field.mat-form-field-invalid .mdc-floating-label {
+  color: rgb(244 63 94);
+}
+
+/* Sous-textes (hint / error) */
+.mat-mdc-form-field-subscript-wrapper {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  color: rgb(var(--color-fg-muted));
+}
+
+.mat-mdc-form-field-error {
+  color: rgb(244 63 94) !important;
+}
+
+/* Suffix / prefix icônes : coller à la bordure */
+.mat-mdc-form-field-icon-prefix,
+.mat-mdc-form-field-icon-suffix,
+.mat-mdc-form-field-text-prefix,
+.mat-mdc-form-field-text-suffix {
+  color: rgb(var(--color-fg-muted));
+}
+
+/* Select panels */
+.mat-mdc-select-panel {
+  background: rgb(var(--color-card)) !important;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius-xl);
+}
+
+.mat-mdc-option {
+  color: rgb(var(--color-fg));
+}
+
+.mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background: rgb(var(--color-primary) / 0.1);
+}
+
+/* Boutons Material primaires alignés au token */
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-flat-button.mat-primary {
+  --mdc-filled-button-container-color: rgb(var(--color-primary));
+  --mdc-filled-button-label-text-color: rgb(var(--color-primary-fg));
+}
+
+.mat-mdc-outlined-button.mat-primary {
+  --mdc-outlined-button-label-text-color: rgb(var(--color-primary));
+  --mdc-outlined-button-outline-color: rgb(var(--color-primary) / 0.5);
+}
+
+.mat-mdc-checkbox.mat-accent {
+  --mdc-checkbox-selected-focus-icon-color: rgb(var(--color-primary));
+  --mdc-checkbox-selected-hover-icon-color: rgb(var(--color-primary));
+  --mdc-checkbox-selected-icon-color: rgb(var(--color-primary));
+  --mdc-checkbox-selected-pressed-icon-color: rgb(var(--color-primary));
+}
+
+/* Slide toggle */
+.mat-mdc-slide-toggle .mdc-form-field {
+  color: rgb(var(--color-fg));
+}
+
+/* Expansion panels campagnes */
+.mat-expansion-panel {
+  background: rgb(var(--color-card)) !important;
+  color: rgb(var(--color-fg)) !important;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius-xl) !important;
+  margin-bottom: 0.5rem;
+  box-shadow: none !important;
+}
+
+.mat-expansion-panel:not(.mat-expanded):hover {
+  border-color: rgb(var(--color-primary) / 0.45);
+}
+
+.mat-expansion-panel-header {
+  font-weight: 600;
+  height: auto !important;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem !important;
+}
+
+.mat-expansion-panel-header-title,
+.mat-expansion-panel-header-description {
+  color: rgb(var(--color-fg)) !important;
+}
+
+.mat-expansion-panel-header-description {
+  flex-grow: 0 !important;
+  flex-basis: auto !important;
+  margin-right: 0.75rem !important;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--color-fg-muted)) !important;
+}
+
+.mat-expansion-panel-body {
+  padding: 0 1.25rem 1.25rem !important;
+}
+
+/* CDK overlay */
+.cdk-overlay-container {
+  z-index: 1000;
+}
+
+/* ============================================================
+ * UTILITAIRES VISUELS
+ * ============================================================ */
+.text-aurora {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--color-aurora-from)) 0%,
+    rgb(var(--color-aurora-to)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mesh-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgb(var(--color-aurora-from) / 0.15), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 80% 90%, rgb(var(--color-aurora-to) / 0.12), transparent 50%),
+    rgb(var(--color-canvas));
+}
+
+/* ============================================================
+ * SCROLLBAR — discrète mais visible (light + dark)
+ * ============================================================ */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-fg-muted) / 0.25);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-fg-muted) / 0.45);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ============================================================
+ * ECHARTS — laisser le scroll de page passer à travers les canvas
+ * Le canvas ECharts capte les événements pointer pour les tooltips/clics.
+ * Sur les sparklines + le graphe « Événements 7 jours », on n'a aucun
+ * `dataZoom inside` et le tooltip n'apporte pas grand chose. Pour garantir
+ * que la roulette de la souris fasse défiler la page (et pas être avalée
+ * par le canvas), on désactive les events pointer du canvas par défaut.
+ * Pour réactiver ponctuellement (graphe interactif), ajouter la classe
+ * `chart-interactive` sur le conteneur `[echarts]`.                      */
+[echarts] {
+  display: block;
+  touch-action: pan-x pan-y;
+}
+
+[echarts] canvas {
+  pointer-events: none;
+  touch-action: pan-x pan-y;
+}
+
+[echarts].chart-interactive canvas {
+  pointer-events: auto;
+}
+
+/* ============================================================
+ * SCROLL — tous les conteneurs internes laissent le scroll
+ * remonter au shell quand ils atteignent leurs bords.
+ * `overscroll-behavior: auto` (défaut) propage la roulette vers le parent.
+ * On évite `contain` sauf cas justifié.                                  */
+.scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: auto;
+}

@@ -1,0 +1,48 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  min-height: 100vh;
+}
+
+/* Grille login — layout garanti même sans classes responsive Tailwind au chargement */
+.login-layout {
+  display: grid;
+  min-height: 100dvh;
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: 1fr;
+}
+
+.login-page__brand {
+  display: none;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.login-page__panel {
+  box-sizing: border-box;
+}
+
+.login-card {
+  box-sizing: border-box;
+}
+
+.login__field {
+  display: block;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .login-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .login-page__brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.5rem;
+    overflow: hidden;
+  }
+}

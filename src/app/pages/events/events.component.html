@@ -1,0 +1,129 @@
+<div class="page pb-10">
+  <app-page-header [title]="'events.title' | translate" [subtitle]="'events.subtitle' | translate">
+    <button
+      headerActions
+      type="button"
+      class="inline-flex items-center justify-center rounded-xl border border-rose-500/45 bg-rose-500/10 px-4 py-2.5 text-sm font-semibold text-rose-700 shadow-sm transition hover:bg-rose-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-300"
+      [disabled]="clearing() || loading()"
+      (click)="clearStats()"
+    >
+      {{ clearing() ? ('home.clearing' | translate) : ('home.clearStats' | translate) }}
+    </button>
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="mb-6 h-12 animate-pulse rounded-2xl bg-[rgb(var(--color-muted)/0.35)]"></div>
+    <div class="h-[min(70vh,720px)] animate-pulse rounded-3xl bg-[rgb(var(--color-muted)/0.35)]"></div>
+  } @else if (loadError()) {
+    <div
+      class="mb-6 flex flex-col gap-4 rounded-3xl border border-rose-500/35 bg-rose-500/[0.08] p-6 text-[rgb(var(--color-fg))] shadow-sm"
+      role="alert"
+    >
+      <div>
+        <p class="text-base font-semibold text-rose-700 dark:text-rose-300">{{ 'events.loadFail' | translate }}</p>
+        <p class="mt-2 text-sm text-[rgb(var(--color-fg-muted))]">{{ loadError() }}</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center rounded-xl bg-[rgb(var(--color-primary))] px-4 py-2.5 text-sm font-semibold text-[rgb(var(--color-primary-fg))] shadow-sm transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          (click)="reload()"
+        >
+          {{ 'home.retry' | translate }}
+        </button>
+        @if (!publicDemo) {
+          <a
+            routerLink="/login"
+            class="inline-flex items-center justify-center rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] px-4 py-2.5 text-sm font-semibold text-[rgb(var(--color-fg))] no-underline shadow-sm transition hover:bg-[rgb(var(--color-muted)/0.35)]"
+          >
+            {{ 'home.relogin' | translate }}
+          </a>
+        }
+      </div>
+    </div>
+  } @else {
+  <div class="mb-6 flex flex-wrap items-center gap-3">
+    <div class="relative min-w-[220px] flex-1">
+      <input
+        type="search"
+        [attr.placeholder]="'events.filterPh' | translate"
+        class="w-full rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] px-4 py-2.5 text-sm text-[rgb(var(--color-fg))] placeholder:text-[rgb(var(--color-fg-muted))] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        [value]="filterText()"
+        (input)="onFilterInput($event)"
+      />
+    </div>
+    <span class="text-xs text-[rgb(var(--color-fg-muted))]">{{ filtered().length }} / {{ rows().length }}</span>
+  </div>
+
+  <div class="flex flex-col gap-6 xl:flex-row">
+    <div class="min-w-0 flex-1 overflow-hidden rounded-3xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] shadow-sm">
+      <div class="table-in-card max-h-[min(70vh,720px)] overflow-auto">
+        <table mat-table [dataSource]="filtered()" class="w-full">
+          <ng-container matColumnDef="t">
+            <th mat-header-cell *matHeaderCellDef>{{ 'events.col.type' | translate }}</th>
+            <td mat-cell *matCellDef="let e" class="max-w-[140px] truncate">{{ e['type'] || e['event_type'] }}</td>
+          </ng-container>
+          <ng-container matColumnDef="m">
+            <th mat-header-cell *matHeaderCellDef>{{ 'events.col.message' | translate }}</th>
+            <td mat-cell *matCellDef="let e" class="max-w-md truncate">{{ e['message'] }}</td>
+          </ng-container>
+          <ng-container matColumnDef="c">
+            <th mat-header-cell *matHeaderCellDef>{{ 'events.col.when' | translate }}</th>
+            <td mat-cell *matCellDef="let e" class="font-mono-numeric text-xs">{{ e['created_at'] }}</td>
+          </ng-container>
+          <ng-container matColumnDef="a">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let e">
+              <button
+                type="button"
+                class="rounded-xl px-3 py-1.5 text-xs font-semibold text-[rgb(var(--color-primary))] hover:bg-[rgb(var(--color-primary)/0.1)]"
+                (click)="select(e)"
+              >
+                {{ 'events.detail' | translate }}
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayCols" class="cursor-pointer" (click)="select(row)"></tr>
+        </table>
+      </div>
+    </div>
+
+    @if (detail()) {
+      <aside
+        class="lift-hover sticky top-24 w-full shrink-0 rounded-3xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] p-5 shadow-lg xl:w-[400px]"
+      >
+        <div class="mb-4 flex items-start justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-semibold text-[rgb(var(--color-fg))]">{{ 'events.panelTitle' | translate }}</h3>
+            <p class="text-xs text-[rgb(var(--color-fg-muted))]">{{ detail()!['created_at'] }}</p>
+          </div>
+          <button
+            type="button"
+            class="rounded-xl px-2 py-1 text-xs font-semibold text-[rgb(var(--color-fg-muted))] hover:bg-[rgb(var(--color-muted)/0.35)]"
+            (click)="clearDetail()"
+          >
+            {{ 'events.close' | translate }}
+          </button>
+        </div>
+        <dl class="space-y-3 text-sm">
+          <div>
+            <dt class="font-semibold text-[rgb(var(--color-fg-muted))]">{{ 'events.col.type' | translate }}</dt>
+            <dd class="mt-1 text-[rgb(var(--color-fg))]">{{ detail()!['type'] || detail()!['event_type'] }}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-[rgb(var(--color-fg-muted))]">{{ 'events.col.message' | translate }}</dt>
+            <dd class="mt-1 whitespace-pre-wrap text-[rgb(var(--color-fg))]">{{ detail()!['message'] }}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-[rgb(var(--color-fg-muted))]">{{ 'events.payload' | translate }}</dt>
+            <dd class="mt-2 overflow-auto rounded-xl bg-[rgb(var(--color-muted)/0.25)] p-3 font-mono text-xs leading-relaxed text-[rgb(var(--color-fg))]">
+              {{ payloadPretty(detail()!) }}
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    }
+  </div>
+  }
+</div>

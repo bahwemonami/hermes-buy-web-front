@@ -1,0 +1,83 @@
+<div class="login-page mesh-bg login-layout">
+  <div class="login-page__brand relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 opacity-90">
+      <div
+        class="absolute -left-20 top-20 h-72 w-72 rounded-full bg-[rgb(var(--color-aurora-from)/0.35)] blur-3xl"
+      ></div>
+      <div
+        class="absolute bottom-10 right-10 h-80 w-80 rounded-full bg-[rgb(var(--color-aurora-to)/0.28)] blur-3xl"
+      ></div>
+    </div>
+    <div class="relative z-10">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[rgb(var(--color-fg-muted))]">
+        {{ 'login.tagline' | translate }}
+      </p>
+      <h1 class="mt-4 max-w-md text-4xl font-bold tracking-tight text-[rgb(var(--color-fg))] lg:text-5xl">
+        {{ 'login.heroLine1' | translate }} <span class="text-aurora">{{ 'login.heroTitle' | translate }}</span>
+      </h1>
+      <p class="mt-4 max-w-lg text-base leading-relaxed text-[rgb(var(--color-fg-muted))]">
+        {{ 'login.heroLine2' | translate }}
+      </p>
+    </div>
+    <div class="relative z-10 flex flex-wrap gap-3 text-xs text-[rgb(var(--color-fg-muted))]">
+      <span class="rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card)/0.5)] px-3 py-1 backdrop-blur">
+        {{ 'login.badge.realtime' | translate }}
+      </span>
+      <span class="rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card)/0.5)] px-3 py-1 backdrop-blur">
+        {{ 'login.badge.session' | translate }}
+      </span>
+    </div>
+  </div>
+
+  <div class="login-page__panel relative flex flex-col items-center justify-center px-4 py-12 sm:px-8">
+    <div class="absolute right-4 top-4 z-20 flex items-center gap-2">
+      <app-language-select />
+      <app-theme-toggle />
+    </div>
+
+    <div
+      class="login-card lift-hover w-full max-w-[440px] rounded-3xl border border-[rgb(var(--color-border)/0.65)] bg-[rgb(var(--color-card)/0.75)] p-8 shadow-2xl backdrop-blur-xl"
+    >
+      <div class="mb-8">
+        <div class="mb-2 inline-flex rounded-2xl bg-[rgb(var(--color-primary)/0.12)] p-3 text-[rgb(var(--color-primary))]">
+          <lucide-icon [img]="LockIcon" [size]="26" />
+        </div>
+        <h2 class="text-2xl font-bold tracking-tight text-[rgb(var(--color-fg))]">{{ 'login.title' | translate }}</h2>
+        <p class="mt-2 text-sm text-[rgb(var(--color-fg-muted))]">{{ 'login.subtitle' | translate }}</p>
+      </div>
+
+      <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <mat-form-field class="login__field w-full" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'login.user' | translate }}</mat-label>
+          <input matInput formControlName="username" autocomplete="username" />
+        </mat-form-field>
+        <mat-form-field class="login__field w-full" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'login.password' | translate }}</mat-label>
+          <input matInput type="password" formControlName="password" autocomplete="current-password" />
+        </mat-form-field>
+        @if (err) {
+          <p class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-200" role="alert">
+            {{ err }}
+          </p>
+        }
+        <div class="mt-4 flex flex-col gap-3">
+          @if (busy) {
+            <div class="flex justify-center py-2">
+              <mat-progress-spinner mode="indeterminate" diameter="36" />
+            </div>
+          }
+          <button
+            type="submit"
+            class="login-submit inline-flex min-h-12 items-center justify-center rounded-2xl bg-gradient-to-r from-[rgb(var(--color-primary))] to-[rgb(var(--color-aurora-from))] px-4 py-3 text-base font-semibold text-white shadow-lg transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            [disabled]="form.invalid || busy"
+          >
+            {{ 'login.submit' | translate }}
+          </button>
+        </div>
+      </form>
+      <p class="mt-8 text-center text-[11px] text-[rgb(var(--color-fg-muted))]">
+        {{ 'login.footer' | translate }}
+      </p>
+    </div>
+  </div>
+</div>

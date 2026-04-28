@@ -1,0 +1,143 @@
+<div class="shell-root mesh-bg">
+  <!-- Sidebar desktop -->
+  <aside
+    class="shell-sidebar hidden shrink-0 flex-col overflow-hidden rounded-3xl border border-[rgb(var(--color-border)/0.65)] bg-[rgb(var(--color-card)/0.72)] shadow-xl backdrop-blur-xl md:flex"
+    [class.shell-sidebar--collapsed]="collapsed()"
+    [attr.aria-label]="'shell.nav.main' | translate"
+  >
+    <div class="shell-brand flex shrink-0 flex-col gap-1 border-b border-[rgb(var(--color-border)/0.55)] px-4 pb-4 pt-5">
+      <div class="flex items-start justify-between gap-2">
+        @if (!collapsed()) {
+          <div class="min-w-0">
+            <p class="text-lg font-bold tracking-tight text-[rgb(var(--color-fg))]">Hermès Buy</p>
+            <p class="text-aurora text-xs font-semibold uppercase tracking-widest">{{ 'shell.brand.console' | translate }}</p>
+          </div>
+        } @else {
+          <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[rgb(var(--color-primary)/0.15)] text-sm font-bold text-[rgb(var(--color-primary))]">
+            H
+          </div>
+        }
+        <button
+          type="button"
+          class="rounded-lg p-1.5 text-[rgb(var(--color-fg-muted))] hover:bg-[rgb(var(--color-muted)/0.4)] hover:text-[rgb(var(--color-fg))]"
+          (click)="toggleCollapse()"
+          [attr.aria-label]="collapsed() ? ('shell.nav.expand' | translate) : ('shell.nav.collapse' | translate)"
+        >
+          @if (collapsed()) {
+            <lucide-icon [img]="ChevronRightIcon" [size]="18" />
+          } @else {
+            <lucide-icon [img]="ChevronLeftIcon" [size]="18" />
+          }
+        </button>
+      </div>
+    </div>
+
+    <nav class="shell-nav flex flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2 py-3">
+      @for (item of nav(); track item.path) {
+        <a
+          class="shell-nav-link group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-[rgb(var(--color-fg-muted))] transition-colors hover:bg-[rgb(var(--color-muted)/0.35)] hover:text-[rgb(var(--color-fg))]"
+          [routerLink]="item.path"
+          routerLinkActive="shell-nav-link--active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          [attr.title]="collapsed() ? item.label : null"
+        >
+          <span
+            class="shell-nav-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--color-muted)/0.25)] text-[rgb(var(--color-fg-muted))]"
+          >
+            <lucide-icon [img]="item.icon" [size]="20" />
+          </span>
+          @if (!collapsed()) {
+            <span class="truncate">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- Main column -->
+  <div class="shell-main flex flex-col rounded-3xl border border-[rgb(var(--color-border)/0.6)] bg-[rgb(var(--color-surface))] shadow-lg">
+    <header
+      class="shell-topbar sticky top-0 z-30 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[rgb(var(--color-border)/0.5)] bg-[rgb(var(--color-surface)/0.92)] px-4 py-3.5 backdrop-blur-md md:px-6"
+    >
+      <button
+        type="button"
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] md:hidden"
+        (click)="toggleMobileDrawer()"
+        [attr.aria-label]="'shell.openMenu' | translate"
+      >
+        <lucide-icon [img]="MenuIcon" [size]="20" />
+      </button>
+
+      <nav
+        class="min-w-0 flex flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[rgb(var(--color-fg-muted))]"
+        [attr.aria-label]="'shell.breadcrumb' | translate"
+      >
+        @for (c of breadcrumbs(); track $index; let last = $last) {
+          @if (!last) {
+            <a
+              [routerLink]="c.path"
+              class="whitespace-nowrap font-medium text-[rgb(var(--color-fg-muted))] no-underline transition hover:text-[rgb(var(--color-primary))]"
+              >{{ c.label }}</a>
+            <span class="select-none font-light text-[rgb(var(--color-fg-muted)/0.45)]">/</span>
+          } @else {
+            <span class="font-semibold text-[rgb(var(--color-fg))]">{{ c.label }}</span>
+          }
+        }
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2 md:ml-auto">
+        <app-language-select />
+        <app-theme-toggle />
+        @if (!publicDemo) {
+          <button
+            type="button"
+            class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] px-3 py-2 text-sm font-semibold text-[rgb(var(--color-fg))] shadow-sm transition hover:bg-[rgb(var(--color-muted)/0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            (click)="auth.logout()"
+          >
+            <lucide-icon class="sm:hidden" [img]="LogOutIcon" [size]="18" />
+            <span class="hidden sm:inline">{{ 'shell.logout' | translate }}</span>
+          </button>
+        }
+      </div>
+    </header>
+
+    <div class="shell-outlet">
+      <router-outlet />
+    </div>
+  </div>
+
+  <!-- Mobile drawer -->
+  @if (mobileOpen()) {
+    <button
+      type="button"
+      class="fixed inset-0 z-40 bg-black/45 backdrop-blur-sm md:hidden"
+      (click)="mobileOpen.set(false)"
+      [attr.aria-label]="'shell.closeMenu' | translate"
+    ></button>
+    <aside
+      class="fixed bottom-4 left-4 top-4 z-50 flex w-[min(288px,88vw)] flex-col overflow-hidden rounded-3xl border border-[rgb(var(--color-border)/0.65)] bg-[rgb(var(--color-card)/0.96)] shadow-2xl backdrop-blur-xl md:hidden"
+      [attr.aria-label]="'shell.mobileNav' | translate"
+    >
+      <div class="flex items-center justify-between border-b border-[rgb(var(--color-border)/0.55)] px-4 py-4">
+        <p class="font-bold text-[rgb(var(--color-fg))]">Hermès Buy</p>
+        <button type="button" class="rounded-lg p-2 hover:bg-[rgb(var(--color-muted)/0.35)]" (click)="mobileOpen.set(false)" [attr.aria-label]="'shell.close' | translate">
+          <lucide-icon [img]="XIcon" [size]="20" />
+        </button>
+      </div>
+      <nav class="flex flex-col gap-1 overflow-y-auto overscroll-contain px-2 py-3">
+        @for (item of nav(); track item.path) {
+          <a
+            class="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-[rgb(var(--color-fg-muted))]"
+            [routerLink]="item.path"
+            routerLinkActive="bg-[rgb(var(--color-primary)/0.15)] font-semibold !text-[rgb(var(--color-fg))]"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            (click)="mobileOpen.set(false)"
+          >
+            <lucide-icon [img]="item.icon" [size]="20" />
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    </aside>
+  }
+</div>
