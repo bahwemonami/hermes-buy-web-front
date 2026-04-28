@@ -1,0 +1,15 @@
+# Hermès Buy — front Angular (build démo sans garde auth backend)
+# https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm ci && npm run build:demo"
+  publish = "dist/web/browser"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA : le serveur statique renvoie index.html pour les routes client (/app/…, etc.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
