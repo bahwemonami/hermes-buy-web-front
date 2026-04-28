@@ -1,5 +1,6 @@
 /* Shell : grille desktop stable — pas de 3ᵉ colonne fantôme (toast hors shell). */
 .shell-root {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   min-height: 100vh;
@@ -17,6 +18,8 @@
 }
 
 .shell-sidebar {
+  isolation: isolate;
+  z-index: 2;
   width: 264px;
   min-height: 0;
   transition: width 0.28s ease;

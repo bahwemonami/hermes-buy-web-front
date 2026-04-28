@@ -6,13 +6,17 @@ import { provideEchartsCore } from 'ngx-echarts';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
+import { demoApiInterceptor } from './core/demo-api.interceptor';
 import { echarts } from './echarts-register';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withViewTransitions()),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    ...(environment.publicDemo
+      ? [provideRouter(routes)]
+      : [provideRouter(routes, withViewTransitions())]),
+    provideHttpClient(withInterceptors([demoApiInterceptor, authInterceptor])),
     provideAnimations(),
     provideEchartsCore({ echarts }),
   ],

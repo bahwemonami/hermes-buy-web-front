@@ -413,6 +413,21 @@ export class ProxyComponent implements OnInit {
     this.bulkImporting = true;
     this.bulkForm.disable();
     this.appendBulkLog(this.i18n.t('proxy.stream.sendLines'));
+
+    if (environment.publicDemo) {
+      window.setTimeout(() => {
+        this.appendBulkLog(
+          this.i18n.t('proxy.stream.prepare', { pending: lines.length, skipped: 0, dup: 0 }),
+        );
+        this.appendBulkLog('[démo] Import simulé — aucune requête vers un serveur.');
+        this.bulkMsg = '';
+        this.load();
+        this.bulkImporting = false;
+        this.bulkForm.enable();
+      }, 350);
+      return;
+    }
+
     const token = localStorage.getItem('hb_token');
     try {
       const res = await fetch(`${environment.apiBase}/profiles/proxy/bulk/stream`, {
